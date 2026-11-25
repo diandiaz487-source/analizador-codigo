@@ -4,7 +4,42 @@
 #include <ctype.h>
 
 #define MAX_LINEA 500
+/* Revisa si una palabra pertenece al lenguaje Python */
+int esReservada(char palabra[]) {
 
+    char *reservadas[] = {
+        "if", "else", "elif", "for", "while",
+        "def", "return", "class", "import", "from",
+        "as", "try", "except", "finally", "with",
+        "pass", "break", "continue", "in", "is",
+        "and", "or", "not", "True", "False", "None",
+        "print", "lambda", "global", "nonlocal",
+        "del", "raise", "assert", "yield", "async", "await"
+    };
+
+    int total = sizeof(reservadas) / sizeof(reservadas[0]);
+
+    for (int i = 0; i < total; i++) {
+
+        if (strcmp(palabra, reservadas[i]) == 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/* Revisa si un caracter puede iniciar un identificador */
+int esInicioIdentificador(char caracter) {
+
+    return isalpha((unsigned char)caracter) || caracter == '_';
+}
+
+/* Revisa si un caracter puede formar parte de un identificador */
+int esParteIdentificador(char caracter) {
+
+    return isalnum((unsigned char)caracter) || caracter == '_';
+}
 /* Lee el archivo y muestra cada linea con su numero */
 int leerArchivo(char ruta[]) {
 
