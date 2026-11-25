@@ -90,3 +90,14 @@ int main() {
 
     return 0;
 }
+/* Revisa si un caracter corresponde a un operador */
+int esOperador(char caracter) {
+
+    return strchr("+-*/%=<>!&|^~", caracter) != NULL;
+}
+
+/* Revisa si un caracter es un delimitador */
+int esDelimitador(char caracter) {
+
+    return strchr("()[]{}:,.;", caracter) != NULL;
+}
