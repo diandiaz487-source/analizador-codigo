@@ -113,3 +113,8 @@ int esComilla(char caracter) {
 
     return caracter == '"' || caracter == '\'';
 }
+/* Revisa si un caracter indica el inicio de un comentario */
+int esComentario(char caracter) {
+
+    return caracter == '#';
+}
