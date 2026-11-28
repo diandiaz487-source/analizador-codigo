@@ -101,3 +101,9 @@ int esDelimitador(char caracter) {
 
     return strchr("()[]{}:,.;", caracter) != NULL;
 }
+
+/* Revisa si un caracter corresponde a un digito */
+int esNumero(char caracter) {
+
+    return isdigit((unsigned char)caracter);
+}
