@@ -118,3 +118,36 @@ int esComentario(char caracter) {
 
     return caracter == '#';
 }
+/* Identifica el tipo de elemento al que pertenece un caracter */
+char *reconocerCaracter(char caracter) {
+
+    if (esInicioIdentificador(caracter)) {
+        return "Identificador";
+    }
+
+    if (esNumero(caracter)) {
+        return "Numero";
+    }
+
+    if (esComilla(caracter)) {
+        return "Cadena de texto";
+    }
+
+    if (esComentario(caracter)) {
+        return "Comentario";
+    }
+
+    if (esOperador(caracter)) {
+        return "Operador";
+    }
+
+    if (esDelimitador(caracter)) {
+        return "Delimitador";
+    }
+
+    if (isspace((unsigned char)caracter)) {
+        return "Espacio";
+    }
+
+    return "Caracter desconocido";
+}
