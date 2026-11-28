@@ -107,3 +107,9 @@ int esNumero(char caracter) {
 
     return isdigit((unsigned char)caracter);
 }
+
+/* Revisa si un caracter representa una comilla */
+int esComilla(char caracter) {
+
+    return caracter == '"' || caracter == '\'';
+}
