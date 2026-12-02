@@ -107,7 +107,27 @@ int esNumero(char caracter) {
 
     return isdigit((unsigned char)caracter);
 }
+/* Revisa si una cadena contiene un numero entero o decimal */
+int esNumeroCompleto(char palabra[]) {
 
+    int puntos = 0;
+    int digitos = 0;
+
+    for (int i = 0; palabra[i] != '\0'; i++) {
+
+        if (isdigit((unsigned char)palabra[i])) {
+            digitos++;
+        }
+        else if (palabra[i] == '.' && puntos == 0) {
+            puntos++;
+        }
+        else {
+            return 0;
+        }
+    }
+
+    return digitos > 0;
+}
 /* Revisa si un caracter representa una comilla */
 int esComilla(char caracter) {
 
