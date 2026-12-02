@@ -40,6 +40,22 @@ int esParteIdentificador(char caracter) {
 
     return isalnum((unsigned char)caracter) || caracter == '_';
 }
+/* Revisa si una cadena es un identificador valido */
+int esIdentificadorCompleto(char palabra[]) {
+
+    if (!esInicioIdentificador(palabra[0])) {
+        return 0;
+    }
+
+    for (int i = 1; palabra[i] != '\0'; i++) {
+
+        if (!esParteIdentificador(palabra[i])) {
+            return 0;
+        }
+    }
+
+    return !esReservada(palabra);
+}
 /* Lee el archivo y muestra cada linea con su numero */
 int leerArchivo(char ruta[]) {
 
