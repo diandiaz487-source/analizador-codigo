@@ -254,7 +254,37 @@ void analizarLinea(char linea[]) {
             printf("Comentario: %s", &linea[i]);
             break;
         }
+        /* Reconoce cadenas de texto completas */
+        if (esComilla(linea[i])) {
 
+            char cadena[MAX_LINEA];
+            int j = 0;
+            char comilla = linea[i];
+
+            cadena[j++] = linea[i++];
+
+            while (linea[i] != '\0' &&
+                   linea[i] != comilla &&
+                   j < MAX_LINEA - 2) {
+
+                cadena[j++] = linea[i++];
+            }
+
+            if (linea[i] == comilla) {
+                cadena[j++] = linea[i++];
+                cadena[j] = '\0';
+
+                if (esCadenaCompleta(cadena)) {
+                    printf("Cadena de texto: %s\n", cadena);
+                }
+            }
+            else {
+                cadena[j] = '\0';
+                printf("Cadena sin cerrar: %s\n", cadena);
+            }
+
+            continue;
+        }
         if (esInicioIdentificador(linea[i])) {
             char palabra[MAX_LINEA];
             int j = 0;
