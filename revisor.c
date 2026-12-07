@@ -149,6 +149,25 @@ int esComilla(char caracter) {
 
     return caracter == '"' || caracter == '\'';
 }
+/* Revisa si una cadena tiene comillas de apertura y cierre */
+int esCadenaCompleta(char palabra[]) {
+
+    int longitud = strlen(palabra);
+
+    if (longitud < 2) {
+        return 0;
+    }
+
+    if (!esComilla(palabra[0])) {
+        return 0;
+    }
+
+    if (palabra[longitud - 1] != palabra[0]) {
+        return 0;
+    }
+
+    return 1;
+}
 /* Revisa si un caracter indica el inicio de un comentario */
 int esComentario(char caracter) {
 
