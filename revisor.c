@@ -218,3 +218,18 @@ char *reconocerCaracter(char caracter) {
 
     return "Caracter desconocido";
 }
+/* Analiza los caracteres de una linea de codigo */
+void analizarLinea(char linea[]) {
+
+    printf("\nAnalizando linea:\n");
+
+    for (int i = 0; linea[i] != '\0'; i++) {
+
+        if (linea[i] == '\n') {
+            continue;
+        }
+
+        printf("Caracter: %c - Tipo: %s\n",
+               linea[i], reconocerCaracter(linea[i]));
+    }
+}
