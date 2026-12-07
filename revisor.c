@@ -15,7 +15,7 @@ int esReservada(char palabra[]) {
         "as", "try", "except", "finally", "with",
         "pass", "break", "continue", "in", "is",
         "and", "or", "not", "True", "False", "None",
-        "print", "lambda", "global", "nonlocal",
+         "lambda", "global", "nonlocal",
         "del", "raise", "assert", "yield", "async", "await"
     };
 
@@ -235,17 +235,39 @@ char *reconocerCaracter(char caracter) {
     return "Caracter desconocido";
 }
 /* Analiza los caracteres de una linea de codigo */
+/* Analiza las palabras y caracteres de una linea */
 void analizarLinea(char linea[]) {
+
+    int i = 0;
 
     printf("\nAnalizando linea:\n");
 
-    for (int i = 0; linea[i] != '\0'; i++) {
+    while (linea[i] != '\0') {
 
-        if (linea[i] == '\n') {
+        if (isspace((unsigned char)linea[i])) {
+            i++;
             continue;
         }
 
-        printf("Caracter: %c - Tipo: %s\n",
-               linea[i], reconocerCaracter(linea[i]));
+        if (esInicioIdentificador(linea[i])) {
+
+            char palabra[MAX_LINEA];
+            int j = 0;
+
+            while (esParteIdentificador(linea[i]) && j < MAX_LINEA - 1) {
+                palabra[j++] = linea[i++];
+            }
+
+            palabra[j] = '\0';
+
+            mostrarTipoPalabra(palabra);
+        }
+        else {
+
+            printf("Caracter: %c - Tipo: %s\n",
+                   linea[i], reconocerCaracter(linea[i]));
+
+            i++;
+        }
     }
 }
