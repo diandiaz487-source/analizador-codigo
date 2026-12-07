@@ -249,8 +249,13 @@ void analizarLinea(char linea[]) {
             continue;
         }
 
-        if (esInicioIdentificador(linea[i])) {
+        /* Reconoce un comentario y analiza el resto de la linea */
+        if (esComentario(linea[i])) {
+            printf("Comentario: %s", &linea[i]);
+            break;
+        }
 
+        if (esInicioIdentificador(linea[i])) {
             char palabra[MAX_LINEA];
             int j = 0;
 
