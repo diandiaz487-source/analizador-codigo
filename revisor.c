@@ -173,6 +173,18 @@ int esComentario(char caracter) {
 
     return caracter == '#';
 }
+/* Revisa si una linea contiene un comentario */
+int tieneComentario(char linea[]) {
+
+    for (int i = 0; linea[i] != '\0'; i++) {
+
+        if (linea[i] == '#') {
+            return 1;
+        }
+    }
+
+    return 0;
+}
 /* Identifica el tipo de elemento al que pertenece un caracter */
 char *reconocerCaracter(char caracter) {
 
