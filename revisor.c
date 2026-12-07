@@ -4,6 +4,8 @@
 #include <ctype.h>
 
 #define MAX_LINEA 500
+void analizarLinea(char linea[]);
+
 /* Revisa si una palabra pertenece al lenguaje Python */
 int esReservada(char palabra[]) {
 
@@ -56,6 +58,7 @@ int esIdentificadorCompleto(char palabra[]) {
 
     return !esReservada(palabra);
 }
+
 /* Lee el archivo y muestra cada linea con su numero */
 int leerArchivo(char ruta[]) {
 
@@ -74,7 +77,9 @@ int leerArchivo(char ruta[]) {
 
         numeroLinea++;
 
-        printf("%d: %s", numeroLinea, linea);
+        printf("\nLinea %d: %s", numeroLinea, linea);
+
+        analizarLinea(linea);
     }
 
     fclose(archivo);
