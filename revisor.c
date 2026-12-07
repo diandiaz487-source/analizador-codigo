@@ -30,7 +30,19 @@ int esReservada(char palabra[]) {
 
     return 0;
 }
+/* Identifica si una palabra es reservada de Python */
+void mostrarTipoPalabra(char palabra[]) {
 
+    if (esReservada(palabra)) {
+        printf("Palabra reservada: %s\n", palabra);
+    }
+    else if (esIdentificadorCompleto(palabra)) {
+        printf("Identificador: %s\n", palabra);
+    }
+    else {
+        printf("Palabra no reconocida: %s\n", palabra);
+    }
+}
 /* Revisa si un caracter puede iniciar un identificador */
 int esInicioIdentificador(char caracter) {
 
