@@ -1,10 +1,14 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
 #define MAX_LINEA 500
-void analizarLinea(char linea[]);
+
+int totalErrores = 0;
+
+void analizarLinea(char linea[], int numeroLinea);
 
 /* Revisa si una palabra pertenece al lenguaje Python */
 int esReservada(char palabra[]) {
@@ -15,14 +19,13 @@ int esReservada(char palabra[]) {
         "as", "try", "except", "finally", "with",
         "pass", "break", "continue", "in", "is",
         "and", "or", "not", "True", "False", "None",
-         "lambda", "global", "nonlocal",
-        "del", "raise", "assert", "yield", "async", "await"
+        "lambda", "global", "nonlocal", "del",
+        "raise", "assert", "yield", "async", "await"
     };
 
     int total = sizeof(reservadas) / sizeof(reservadas[0]);
 
     for (int i = 0; i < total; i++) {
-
         if (strcmp(palabra, reservadas[i]) == 0) {
             return 1;
         }
@@ -30,17 +33,17 @@ int esReservada(char palabra[]) {
 
     return 0;
 }
+
 /* Revisa si un caracter puede iniciar un identificador */
 int esInicioIdentificador(char caracter) {
-
     return isalpha((unsigned char)caracter) || caracter == '_';
 }
 
 /* Revisa si un caracter puede formar parte de un identificador */
 int esParteIdentificador(char caracter) {
-
     return isalnum((unsigned char)caracter) || caracter == '_';
 }
+
 /* Revisa si una cadena es un identificador valido */
 int esIdentificadorCompleto(char palabra[]) {
 
@@ -49,7 +52,6 @@ int esIdentificadorCompleto(char palabra[]) {
     }
 
     for (int i = 1; palabra[i] != '\0'; i++) {
-
         if (!esParteIdentificador(palabra[i])) {
             return 0;
         }
@@ -57,7 +59,8 @@ int esIdentificadorCompleto(char palabra[]) {
 
     return !esReservada(palabra);
 }
-/* Identifica si una palabra es reservada de Python */
+
+/* Identifica si una palabra es reservada o identificador */
 void mostrarTipoPalabra(char palabra[]) {
 
     if (esReservada(palabra)) {
@@ -70,6 +73,7 @@ void mostrarTipoPalabra(char palabra[]) {
         printf("Palabra no reconocida: %s\n", palabra);
     }
 }
+
 /* Lee el archivo y muestra cada linea con su numero */
 int leerArchivo(char ruta[]) {
 
@@ -90,13 +94,14 @@ int leerArchivo(char ruta[]) {
 
         printf("\nLinea %d: %s", numeroLinea, linea);
 
-        analizarLinea(linea);
+        analizarLinea(linea, numeroLinea);
     }
 
     fclose(archivo);
 
-    printf("\nArchivo leido correctamente.\n");
+    printf("\nAnalisis finalizado.\n");
     printf("Total de lineas: %d\n", numeroLinea);
+    printf("Total de errores encontrados: %d\n", totalErrores);
 
     return 1;
 }
@@ -122,23 +127,22 @@ int main() {
 
     return 0;
 }
+
 /* Revisa si un caracter corresponde a un operador */
 int esOperador(char caracter) {
-
     return strchr("+-*/%=<>!&|^~", caracter) != NULL;
 }
 
 /* Revisa si un caracter es un delimitador */
 int esDelimitador(char caracter) {
-
     return strchr("()[]{}:,.;", caracter) != NULL;
 }
 
 /* Revisa si un caracter corresponde a un digito */
 int esNumero(char caracter) {
-
     return isdigit((unsigned char)caracter);
 }
+
 /* Revisa si una cadena contiene un numero entero o decimal */
 int esNumeroCompleto(char palabra[]) {
 
@@ -160,11 +164,12 @@ int esNumeroCompleto(char palabra[]) {
 
     return digitos > 0;
 }
+
 /* Revisa si un caracter representa una comilla */
 int esComilla(char caracter) {
-
     return caracter == '"' || caracter == '\'';
 }
+
 /* Revisa si una cadena tiene comillas de apertura y cierre */
 int esCadenaCompleta(char palabra[]) {
 
@@ -184,16 +189,55 @@ int esCadenaCompleta(char palabra[]) {
 
     return 1;
 }
+
+/* Analiza una cadena de texto y verifica si esta completa */
+int analizarCadena(char linea[], int *posicion, int numeroLinea) {
+
+    char cadena[MAX_LINEA];
+    int j = 0;
+    char comilla = linea[*posicion];
+
+    cadena[j++] = linea[(*posicion)++];
+
+    while (linea[*posicion] != '\0' &&
+           linea[*posicion] != comilla &&
+           j < MAX_LINEA - 2) {
+
+        cadena[j++] = linea[(*posicion)++];
+    }
+
+    if (linea[*posicion] == comilla) {
+
+        cadena[j++] = linea[(*posicion)++];
+        cadena[j] = '\0';
+
+        if (esCadenaCompleta(cadena)) {
+            printf("Cadena de texto: %s\n", cadena);
+            return 1;
+        }
+    }
+    else {
+
+        cadena[j] = '\0';
+
+        printf("Error en linea %d: Cadena de texto sin cerrar: %s\n",
+               numeroLinea, cadena);
+
+        totalErrores++;
+    }
+
+    return 0;
+}
+
 /* Revisa si un caracter indica el inicio de un comentario */
 int esComentario(char caracter) {
-
     return caracter == '#';
 }
+
 /* Revisa si una linea contiene un comentario */
 int tieneComentario(char linea[]) {
 
     for (int i = 0; linea[i] != '\0'; i++) {
-
         if (linea[i] == '#') {
             return 1;
         }
@@ -201,6 +245,7 @@ int tieneComentario(char linea[]) {
 
     return 0;
 }
+
 /* Identifica el tipo de elemento al que pertenece un caracter */
 char *reconocerCaracter(char caracter) {
 
@@ -234,14 +279,76 @@ char *reconocerCaracter(char caracter) {
 
     return "Caracter desconocido";
 }
-/* Analiza los caracteres de una linea de codigo */
+
 /* Analiza las palabras y caracteres de una linea */
-void analizarLinea(char linea[]) {
+/* Verifica si una instruccion necesita dos puntos */
+int faltaDosPuntos(char linea[]) {
+    int i = 0;
+    int j = 0;
+    char palabra[20];
+    char comilla = '\0';
+
+    /* Ignora espacios al inicio */
+    while (isspace((unsigned char)linea[i])) {
+        i++;
+    }
+
+    /* Obtiene la primera palabra */
+    while (isalpha((unsigned char)linea[i]) && j < 19) {
+        palabra[j++] = linea[i++];
+    }
+    palabra[j] = '\0';
+
+    /* Comprueba si es una instruccion que necesita dos puntos */
+    if (strcmp(palabra, "if") != 0 &&
+        strcmp(palabra, "else") != 0 &&
+        strcmp(palabra, "elif") != 0 &&
+        strcmp(palabra, "for") != 0 &&
+        strcmp(palabra, "while") != 0 &&
+        strcmp(palabra, "def") != 0) {
+        return 0;
+    }
+
+    /* Busca los dos puntos fuera de cadenas y comentarios */
+    while (linea[i] != '\0') {
+        if (comilla != '\0') {
+            if (linea[i] == '\\' && linea[i + 1] != '\0') {
+                i += 2;
+                continue;
+            }
+
+            if (linea[i] == comilla) {
+                comilla = '\0';
+            }
+        }
+        else {
+            if (linea[i] == '"' || linea[i] == '\'') {
+                comilla = linea[i];
+            }
+            else if (linea[i] == '#') {
+                break;
+            }
+            else if (linea[i] == ':') {
+                return 0;
+            }
+        }
+
+        i++;
+    }
+
+    return 1;
+}
+void analizarLinea(char linea[], int numeroLinea) {
 
     int i = 0;
 
     printf("\nAnalizando linea:\n");
-
+/* Verifica si falta el signo de dos puntos */
+if (faltaDosPuntos(linea)) {
+    printf("Error en linea %d: Falta ':' en la instruccion.\n",
+           numeroLinea);
+    totalErrores++;
+}
     while (linea[i] != '\0') {
 
         if (isspace((unsigned char)linea[i])) {
@@ -249,47 +356,27 @@ void analizarLinea(char linea[]) {
             continue;
         }
 
-        /* Reconoce un comentario y analiza el resto de la linea */
+        /* Reconoce comentarios */
         if (esComentario(linea[i])) {
             printf("Comentario: %s", &linea[i]);
             break;
         }
-        /* Reconoce cadenas de texto completas */
+
+        /* Delega el reconocimiento de cadenas */
         if (esComilla(linea[i])) {
-
-            char cadena[MAX_LINEA];
-            int j = 0;
-            char comilla = linea[i];
-
-            cadena[j++] = linea[i++];
-
-            while (linea[i] != '\0' &&
-                   linea[i] != comilla &&
-                   j < MAX_LINEA - 2) {
-
-                cadena[j++] = linea[i++];
-            }
-
-            if (linea[i] == comilla) {
-                cadena[j++] = linea[i++];
-                cadena[j] = '\0';
-
-                if (esCadenaCompleta(cadena)) {
-                    printf("Cadena de texto: %s\n", cadena);
-                }
-            }
-            else {
-                cadena[j] = '\0';
-                printf("Cadena sin cerrar: %s\n", cadena);
-            }
-
+            analizarCadena(linea, &i, numeroLinea);
             continue;
         }
+
+        /* Reconoce palabras e identificadores */
         if (esInicioIdentificador(linea[i])) {
+
             char palabra[MAX_LINEA];
             int j = 0;
 
-            while (esParteIdentificador(linea[i]) && j < MAX_LINEA - 1) {
+            while (esParteIdentificador(linea[i]) &&
+                   j < MAX_LINEA - 1) {
+
                 palabra[j++] = linea[i++];
             }
 
