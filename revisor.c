@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +13,9 @@ char pila[MAX_PILA];
 int lineasApertura[MAX_PILA];
 int tope = -1;
 
-/* Revisa si una palabra pertenece al lenguaje Python */
+/* Entrada: recibe una palabra.
+   Proceso: la compara con la lista de palabras reservadas de Python.
+   Salida: devuelve 1 si es reservada y 0 si no lo es. */
 int esReservada(char palabra[]) {
     char *reservadas[] = {
         "if", "else", "elif", "for", "while",
@@ -38,37 +39,51 @@ int esReservada(char palabra[]) {
     return 0;
 }
 
-/* Revisa si un caracter inicia un identificador */
+/* Entrada: recibe un caracter.
+   Proceso: comprueba si puede iniciar el nombre de un identificador.
+   Salida: devuelve 1 si es una letra o guion bajo y 0 en caso contrario. */
 int esInicioIdentificador(char caracter) {
     return isalpha((unsigned char)caracter) || caracter == '_';
 }
 
-/* Revisa si un caracter forma parte de un identificador */
+/* Entrada: recibe un caracter.
+   Proceso: comprueba si puede formar parte de un identificador.
+   Salida: devuelve 1 si es letra, digito o guion bajo y 0 en caso contrario. */
 int esParteIdentificador(char caracter) {
     return isalnum((unsigned char)caracter) || caracter == '_';
 }
 
-/* Revisa si un caracter es una comilla */
+/* Entrada: recibe un caracter.
+   Proceso: verifica si corresponde a una comilla simple o doble.
+   Salida: devuelve 1 si es comilla y 0 si no lo es. */
 int esComilla(char caracter) {
     return caracter == '"' || caracter == '\'';
 }
 
-/* Revisa si un caracter es un operador */
+/* Entrada: recibe un caracter.
+   Proceso: comprueba si pertenece al conjunto de operadores reconocidos.
+   Salida: devuelve 1 si es operador y 0 si no lo es. */
 int esOperador(char caracter) {
     return strchr("+-*/%=<>!&|^~@", caracter) != NULL;
 }
 
-/* Revisa si un caracter es un delimitador */
+/* Entrada: recibe un caracter.
+   Proceso: verifica si corresponde a un parentesis, corchete, llave o separador.
+   Salida: devuelve 1 si es delimitador y 0 si no lo es. */
 int esDelimitador(char caracter) {
     return strchr("()[]{}:,;.", caracter) != NULL;
 }
 
-/* Revisa si un caracter es un numero */
+/* Entrada: recibe un caracter.
+   Proceso: comprueba si representa un digito numerico.
+   Salida: devuelve 1 si es digito y 0 si no lo es. */
 int esNumero(char caracter) {
     return isdigit((unsigned char)caracter);
 }
 
-/* Muestra si una palabra es reservada o identificador */
+/* Entrada: recibe una palabra completa.
+   Proceso: determina si la palabra es reservada o un identificador.
+   Salida: muestra en pantalla el tipo de palabra reconocido. */
 void mostrarTipoPalabra(char palabra[]) {
     if (esReservada(palabra)) {
         printf("Palabra reservada: %s\n", palabra);
@@ -78,7 +93,9 @@ void mostrarTipoPalabra(char palabra[]) {
     }
 }
 
-/* Analiza un identificador completo */
+/* Entrada: recibe la linea de codigo y la posicion actual del analisis.
+   Proceso: extrae los caracteres que forman un identificador completo.
+   Salida: muestra su clasificacion y actualiza la posicion del analisis. */
 void analizarIdentificador(char linea[], int *posicion) {
     char palabra[MAX_LINEA];
     int j = 0;
@@ -92,7 +109,9 @@ void analizarIdentificador(char linea[], int *posicion) {
     mostrarTipoPalabra(palabra);
 }
 
-/* Analiza un numero entero o decimal */
+/* Entrada: recibe la linea de codigo y la posicion actual del analisis.
+   Proceso: extrae los digitos que forman un numero entero o decimal.
+   Salida: muestra el numero reconocido y actualiza la posicion del analisis. */
 void analizarNumero(char linea[], int *posicion) {
     char numero[MAX_LINEA];
     int j = 0;
@@ -117,7 +136,9 @@ void analizarNumero(char linea[], int *posicion) {
     printf("Numero: %s\n", numero);
 }
 
-/* Analiza una cadena de texto */
+/* Entrada: recibe la linea, la posicion actual y el numero de linea.
+   Proceso: recorre la cadena y comprueba si tiene comilla de cierre.
+   Salida: muestra la cadena o reporta un error si no esta cerrada. */
 void analizarCadena(char linea[], int *posicion, int numeroLinea) {
     char cadena[MAX_LINEA];
     int j = 0;
@@ -157,13 +178,17 @@ void analizarCadena(char linea[], int *posicion, int numeroLinea) {
     }
 }
 
-/* Analiza un comentario */
+/* Entrada: recibe la linea y la posicion donde comienza el comentario.
+   Proceso: toma el texto desde el caracter '#' hasta el final de la linea.
+   Salida: muestra el comentario y actualiza la posicion al final de la linea. */
 void analizarComentario(char linea[], int *posicion) {
     printf("Comentario: %s", &linea[*posicion]);
     *posicion = strlen(linea);
 }
 
-/* Verifica si una instruccion necesita dos puntos */
+/* Entrada: recibe una linea de codigo.
+   Proceso: identifica algunas estructuras de Python y comprueba si les falta ':'.
+   Salida: devuelve 1 si falta ':' y 0 si no se detecta esa omision. */
 int faltaDosPuntos(char linea[]) {
     int i = 0;
     int j = 0;
@@ -245,7 +270,9 @@ int faltaDosPuntos(char linea[]) {
     return 1;
 }
 
-/* Verifica si un delimitador de apertura tiene cierre */
+/* Entrada: recibe un delimitador y el numero de linea donde aparece.
+   Proceso: utiliza una pila para comparar delimitadores de apertura y cierre.
+   Salida: registra aperturas y cierres, o aumenta el contador si detecta inconsistencias. */
 void analizarDelimitador(char caracter, int numeroLinea) {
 
     if (caracter == '(' || caracter == '[' || caracter == '{') {
@@ -289,7 +316,9 @@ void analizarDelimitador(char caracter, int numeroLinea) {
     }
 }
 
-/* Reconoce y muestra un operador completo */
+/* Entrada: recibe la linea de codigo y la posicion actual del analisis.
+   Proceso: busca el operador reconocido mas largo que comienza en esa posicion.
+   Salida: muestra el operador y actualiza la posicion, o registra un error si no coincide. */
 void analizarOperador(char linea[], int *posicion) {
     char *operadores[] = {
         "**=", "//=", ">>=", "<<=",
@@ -318,7 +347,9 @@ void analizarOperador(char linea[], int *posicion) {
     (*posicion)++;
 }
 
-/* Analiza un operador o delimitador */
+/* Entrada: recibe la linea, la posicion actual y el numero de linea.
+   Proceso: determina si el caracter corresponde a un operador o delimitador.
+   Salida: muestra su clasificacion o registra un caracter no reconocido. */
 void analizarCaracter(char linea[], int *posicion, int numeroLinea) {
     char caracter = linea[*posicion];
 
@@ -340,7 +371,9 @@ void analizarCaracter(char linea[], int *posicion, int numeroLinea) {
     (*posicion)++;
 }
 
-/* Analiza todos los elementos de una linea */
+/* Entrada: recibe una linea de codigo y su numero dentro del archivo.
+   Proceso: recorre la linea y llama a las funciones que reconocen cada elemento.
+   Salida: muestra los elementos identificados y registra los errores encontrados. */
 void analizarLinea(char linea[], int numeroLinea) {
     int i = 0;
 
@@ -383,7 +416,9 @@ void analizarLinea(char linea[], int numeroLinea) {
     }
 }
 
-/* Revisa los delimitadores que quedaron sin cerrar */
+/* Entrada: utiliza la pila global con los delimitadores de apertura pendientes.
+   Proceso: revisa los elementos que quedaron en la pila al terminar el archivo.
+   Salida: informa los delimitadores sin cerrar y aumenta el contador de errores. */
 void revisarDelimitadoresPendientes() {
     while (tope >= 0) {
         printf("Error en linea %d: Falta cerrar el delimitador '%c'.\n",
@@ -393,7 +428,9 @@ void revisarDelimitadoresPendientes() {
     }
 }
 
-/* Lee el archivo y analiza cada linea */
+/* Entrada: recibe la ruta del archivo que se desea analizar.
+   Proceso: abre el archivo, lo lee linea por linea y ejecuta el analisis.
+   Salida: devuelve 1 si pudo completar la lectura o 0 si no pudo abrir el archivo. */
 int leerArchivo(char ruta[]) {
     FILE *archivo;
     char linea[MAX_LINEA];
@@ -432,7 +469,9 @@ int leerArchivo(char ruta[]) {
     return 1;
 }
 
-/* Funcion principal del programa */
+/* Entrada: no recibe parametros; solicita al usuario la ruta del archivo.
+   Proceso: inicia el programa y llama a la funcion que lee y analiza el archivo.
+   Salida: devuelve 0 si termina correctamente o 1 si ocurre un error. */
 int main() {
     char ruta[200];
 
@@ -454,3 +493,4 @@ int main() {
 
     return 0;
 }
+
