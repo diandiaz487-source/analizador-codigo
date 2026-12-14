@@ -23,7 +23,8 @@ int esReservada(char palabra[]) {
         "pass", "break", "continue", "in", "is",
         "and", "or", "not", "True", "False", "None",
         "lambda", "global", "nonlocal", "del",
-        "raise", "assert", "yield", "async", "await"
+        "raise", "assert", "yield", "async", "await",
+        "match", "case"
     };
 
     int total = sizeof(reservadas) / sizeof(reservadas[0]);
@@ -54,12 +55,12 @@ int esComilla(char caracter) {
 
 /* Revisa si un caracter es un operador */
 int esOperador(char caracter) {
-    return strchr("+-*/%=<>!&|^~", caracter) != NULL;
+    return strchr("+-*/%=<>!&|^~@", caracter) != NULL;
 }
 
 /* Revisa si un caracter es un delimitador */
 int esDelimitador(char caracter) {
-    return strchr("()[]{}:,.;", caracter) != NULL;
+    return strchr("()[]{}:,;.", caracter) != NULL;
 }
 
 /* Revisa si un caracter es un numero */
@@ -75,23 +76,6 @@ void mostrarTipoPalabra(char palabra[]) {
     else {
         printf("Identificador: %s\n", palabra);
     }
-}
-
-/* Reconoce el tipo de caracter */
-char *reconocerCaracter(char caracter) {
-    if (esNumero(caracter)) {
-        return "Numero";
-    }
-
-    if (esOperador(caracter)) {
-        return "Operador";
-    }
-
-    if (esDelimitador(caracter)) {
-        return "Delimitador";
-    }
-
-    return "Caracter desconocido";
 }
 
 /* Analiza un identificador completo */
@@ -184,24 +168,51 @@ int faltaDosPuntos(char linea[]) {
     int i = 0;
     int j = 0;
     char palabra[20];
+    char segundaPalabra[20];
     char comilla = '\0';
 
     while (isspace((unsigned char)linea[i])) {
         i++;
     }
 
-    while (isalpha((unsigned char)linea[i]) && j < 19) {
+    while (esParteIdentificador(linea[i]) && j < 19) {
         palabra[j++] = linea[i++];
     }
 
     palabra[j] = '\0';
 
-    if (strcmp(palabra, "if") != 0 &&
-        strcmp(palabra, "else") != 0 &&
-        strcmp(palabra, "elif") != 0 &&
-        strcmp(palabra, "for") != 0 &&
-        strcmp(palabra, "while") != 0 &&
-        strcmp(palabra, "def") != 0) {
+    if (strcmp(palabra, "async") == 0) {
+        j = 0;
+
+        while (isspace((unsigned char)linea[i])) {
+            i++;
+        }
+
+        while (esParteIdentificador(linea[i]) && j < 19) {
+            segundaPalabra[j++] = linea[i++];
+        }
+
+        segundaPalabra[j] = '\0';
+
+        if (strcmp(segundaPalabra, "def") != 0 &&
+            strcmp(segundaPalabra, "for") != 0 &&
+            strcmp(segundaPalabra, "with") != 0) {
+            return 0;
+        }
+    }
+    else if (strcmp(palabra, "if") != 0 &&
+             strcmp(palabra, "else") != 0 &&
+             strcmp(palabra, "elif") != 0 &&
+             strcmp(palabra, "for") != 0 &&
+             strcmp(palabra, "while") != 0 &&
+             strcmp(palabra, "def") != 0 &&
+             strcmp(palabra, "class") != 0 &&
+             strcmp(palabra, "try") != 0 &&
+             strcmp(palabra, "except") != 0 &&
+             strcmp(palabra, "finally") != 0 &&
+             strcmp(palabra, "with") != 0 &&
+             strcmp(palabra, "match") != 0 &&
+             strcmp(palabra, "case") != 0) {
         return 0;
     }
 
@@ -258,36 +269,74 @@ void analizarDelimitador(char caracter, int numeroLinea) {
                    numeroLinea, caracter);
             totalErrores++;
         }
-
         else {
             char apertura = pila[tope];
 
             if ((apertura == '(' && caracter == ')') ||
                 (apertura == '[' && caracter == ']') ||
                 (apertura == '{' && caracter == '}')) {
-
                 tope--;
             }
             else {
                 printf("Error en linea %d: El delimitador '%c' no corresponde con '%c'.\n",
                        numeroLinea, caracter, apertura);
                 totalErrores++;
+
+                /* Retira la apertura incorrecta para continuar el analisis */
+                tope--;
             }
         }
     }
+}
+
+/* Reconoce y muestra un operador completo */
+void analizarOperador(char linea[], int *posicion) {
+    char *operadores[] = {
+        "**=", "//=", ">>=", "<<=",
+        "==", "!=", ">=", "<=", "+=", "-=",
+        "*=", "/=", "%=", "//", "**",
+        ">>", "<<", "&=", "|=", "^=",
+        "->", ":=", "+", "-", "*", "/",
+        "%", "=", "<", ">", "!", "&",
+        "|", "^", "~", "@"
+    };
+
+    int total = sizeof(operadores) / sizeof(operadores[0]);
+
+    for (int i = 0; i < total; i++) {
+        int longitud = strlen(operadores[i]);
+
+        if (strncmp(&linea[*posicion], operadores[i], longitud) == 0) {
+            printf("Operador: %s\n", operadores[i]);
+            *posicion += longitud;
+            return;
+        }
+    }
+
+    printf("Error: operador no reconocido.\n");
+    totalErrores++;
+    (*posicion)++;
 }
 
 /* Analiza un operador o delimitador */
 void analizarCaracter(char linea[], int *posicion, int numeroLinea) {
     char caracter = linea[*posicion];
 
-    printf("Caracter: %c - Tipo: %s\n",
-           caracter, reconocerCaracter(caracter));
-
-    if (esDelimitador(caracter)) {
-        analizarDelimitador(caracter, numeroLinea);
+    if (esOperador(caracter)) {
+        analizarOperador(linea, posicion);
+        return;
     }
 
+    if (esDelimitador(caracter)) {
+        printf("Caracter: %c - Tipo: Delimitador\n", caracter);
+        analizarDelimitador(caracter, numeroLinea);
+        (*posicion)++;
+        return;
+    }
+
+    printf("Error en linea %d: Caracter no reconocido '%c'.\n",
+           numeroLinea, caracter);
+    totalErrores++;
     (*posicion)++;
 }
 
@@ -376,6 +425,10 @@ int leerArchivo(char ruta[]) {
     printf("Total de lineas: %d\n", numeroLinea);
     printf("Total de errores encontrados: %d\n", totalErrores);
 
+    if (totalErrores == 0) {
+        printf("No se encontraron errores en el analisis.\n");
+    }
+
     return 1;
 }
 
@@ -395,7 +448,9 @@ int main() {
 
     ruta[strcspn(ruta, "\n")] = '\0';
 
-    leerArchivo(ruta);
+    if (!leerArchivo(ruta)) {
+        return 1;
+    }
 
     return 0;
 }
