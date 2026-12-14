@@ -1,13 +1,6 @@
-# Analizador de codigo
+# Analizador de código
 
-Proyecto escolar desarrollado en lenguaje C.
-
-El programa tiene como finalidad leer un archivo de texto
-que contiene codigo fuente y revisar su contenido mediante
-funciones propias.
-
-El analizador identificara posibles errores y mostrara
-el numero de linea donde se encuentren.
+Este es un proyecto escolar realizado en lenguaje C. Consiste en un programa que lee un archivo de texto con código y revisa su contenido para encontrar posibles errores, indicando en qué línea se encuentran.
 
 ## Herramientas utilizadas
 
@@ -16,26 +9,16 @@ el numero de linea donde se encuentren.
 - Git
 - GitHub
 
-## Funcionamiento
+## ¿Cómo funciona?
 
-1. Solicitar la ruta del archivo.
-2. Leer el contenido linea por linea.
-3. Analizar los caracteres y las instrucciones.
-4. Identificar posibles errores.
-5. Mostrar los resultados de la revision.
+1. Pide la ruta del archivo que se va a revisar.
+2. Lee el código línea por línea.
+3. Identifica los diferentes elementos del código.
+4. Revisa si existen posibles errores.
+5. Muestra los resultados e indica en qué línea se encontró el error.
 
 ## Lenguaje que se analizará
 
-El programa revisará archivos de código fuente escritos en Python.
+El programa está pensado para revisar código escrito en Python. Para hacerlo, utiliza funciones propias que permiten reconocer palabras reservadas, identificadores, números, cadenas de texto, operadores, delimitadores y comentarios.
 
-El analizador buscará reconocer los siguientes elementos:
-
-- Palabras reservadas.
-- Identificadores.
-- Números.
-- Cadenas de texto.
-- Operadores.
-- Delimitadores.
-- Comentarios.
-
-El programa leerá el archivo línea por línea y utilizará funciones propias para identificar los elementos del código y detectar posibles errores.
+Con esto se busca que el programa pueda reconocer las partes del código y detectar algunos errores de manera sencilla.
